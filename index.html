@@ -1,0 +1,412 @@
+
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Istituto di Istruzione superiore Cavalieri Marignoni</title>
+  <meta name="theme-color" content="#0ea5e9">
+  <link id="app-manifest" rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/placeholder-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <style>
+    :root {
+      --primary: #0ea5e9;
+      --bg: #0b1220;
+      --card: #111827;
+      --muted: #9ca3af;
+      --text: #e5e7eb;
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Helvetica Neue',Arial,'Noto Sans',sans-serif}
+    .container{max-width:1000px;margin:0 auto;padding:16px 16px 96px}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:8px 0 16px}
+    .title{font-weight:800;line-height:1.2}
+    .title small{display:block;color:var(--muted);font-weight:500}
+    .card{background:linear-gradient(180deg,#111827,#0d1525);border-radius:var(--radius);box-shadow:0 8px 30px rgba(0,0,0,.35);overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+    .hero{position:relative;height:220px;display:grid;place-items:center;overflow:hidden}
+    .hero img{width:100%;height:100%;object-fit:cover;filter:contrast(1.05) saturate(1.05)}
+    .hero .overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.6) 100%)}
+    .hero h1{position:absolute;bottom:12px;left:12px;margin:0;font-size:20px}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+    @media (min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+    @media (min-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}
+    .tile{padding:18px;border-radius:16px;display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);cursor:pointer;transition:.2s}
+    .tile:hover{transform:translateY(-1px);background:rgba(255,255,255,.05)}
+    .tile .dot{width:10px;height:10px;border-radius:999px;background:var(--primary);box-shadow:0 0 0 4px rgba(14,165,233,.15)}
+    .muted{color:var(--muted)}
+    .row{display:flex;gap:8px;align-items:center}
+    .btn{padding:10px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer}
+    .btn.primary{background:var(--primary);border-color:rgba(255,255,255,.2);color:#001018;font-weight:700}
+    .btn:disabled{opacity:.6;cursor:default}
+    .toolbar{display:flex;gap:8px}
+    dialog{border:none;border-radius:18px;background:#101826;color:var(--text);padding:0;width:min(720px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+    dialog::backdrop{background:rgba(0,0,0,.6)}
+    .modal-body{padding:18px}
+    .modal-header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .modal-footer{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px;border-top:1px solid rgba(255,255,255,.08)}
+    input[type=file]{display:block;width:100%;padding:10px;background:#0c1424;border-radius:12px;border:1px dashed rgba(255,255,255,.15);color:var(--muted)}
+    .list{display:grid;gap:10px;margin-top:12px}
+    .list .row{justify-content:space-between;background:rgba(255,255,255,.04);padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.08)}
+    .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0b1324;color:#e5e7eb;border:1px solid rgba(255,255,255,.12);padding:12px 14px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transition:.25s;pointer-events:none}
+    .toast.show{opacity:1;bottom:28px}
+    footer{position:fixed;inset-inline:0;bottom:0;padding:8px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.8));display:flex;justify-content:center}
+    .install-banner{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px);padding:8px 12px;border-radius:14px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="title">I.I.S. Cavalieri Marignoni
+          <small>Guida tascabile della scuola</small>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button id="btn-settings" class="btn">Impostazioni</button>
+        <button id="btn-install" class="btn primary" hidden>Installa</button>
+      </div>
+    </header>
+
+    <section class="card hero">
+      <img id="hero-image" src="assets/placeholder-school.jpg" alt="Immagine scuola">
+      <div class="overlay"></div>
+      <h1>Istituto di Istruzione superiore Cavalieri Marignoni</h1>
+    </section>
+
+    <section class="grid" id="sections-grid">
+      <!-- Tiles injected by JS -->
+    </section>
+  </div>
+
+  <footer>
+    <div id="a2hs-banner" class="install-banner" hidden>
+      <span>Aggiungi alla schermata Home per l'uso offline</span>
+      <button class="btn primary" id="btn-install-footer">Installa</button>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <dialog id="modal-player">
+    <div class="modal-header">
+      <strong id="player-title"></strong>
+      <button class="btn" id="player-close">Chiudi</button>
+    </div>
+    <div class="modal-body">
+      <audio id="audio" controls preload="auto" style="width:100%"></audio>
+    </div>
+    <div class="modal-footer">
+      <small class="muted">Tocca play per ascoltare.</small>
+    </div>
+  </dialog>
+
+  <dialog id="modal-settings">
+    <div class="modal-header">
+      <strong>Impostazioni e contenuti</strong>
+      <button class="btn" id="settings-close">Chiudi</button>
+    </div>
+    <div class="modal-body">
+      <div class="list">
+        <div>
+          <label>Immagine Home (scegli la foto della scuola)</label>
+          <input id="input-hero" type="file" accept="image/*">
+        </div>
+        <div>
+          <label>Icona dell'App (usata per l'installazione)</label>
+          <input id="input-icon" type="file" accept="image/*">
+          <small class="muted">Verranno generate automaticamente le dimensioni 192×192 e 512×512.</small>
+        </div>
+      </div>
+
+      <h3 style="margin-top:18px">Sezioni & audio</h3>
+      <div id="sections-list" class="list"></div>
+    </div>
+    <div class="modal-footer">
+      <button id="btn-clear" class="btn">Ripristina predefiniti</button>
+      <button id="btn-export" class="btn">Esporta contenuti</button>
+      <button id="btn-import" class="btn">Importa contenuti</button>
+      <input id="import-file" type="file" accept="application/json" hidden>
+      <button id="btn-done" class="btn primary">Fatto</button>
+    </div>
+  </dialog>
+
+  <script>
+    // ----- Config base
+    const DEFAULT_SECTIONS = [
+      "Storia dell'Istituto",
+      "Offerta Formativa",
+      "Sedi",
+      "Orario",
+      "PCTO",
+      "Viaggi d'Istruzione",
+      "Arricchimento dell'Offerta Formativa",
+      "Docenti",
+      "Curiosità"
+    ];
+
+    // ----- IndexedDB minimal wrapper
+    const dbName = "cavalieri-marignoni-db";
+    const storeName = "kv";
+    function idb() {
+      return new Promise((resolve, reject) => {
+        const open = indexedDB.open(dbName, 1);
+        open.onupgradeneeded = () => {
+          open.result.createObjectStore(storeName);
+        };
+        open.onsuccess = () => resolve(open.result);
+        open.onerror = () => reject(open.error);
+      });
+    }
+    async function dbGet(key) {
+      const db = await idb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readonly");
+        const store = tx.objectStore(storeName);
+        const req = store.get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function dbSet(key, val) {
+      const db = await idb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readwrite");
+        const store = tx.objectStore(storeName);
+        const req = store.put(val, key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function dbDel(key) {
+      const db = await idb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readwrite");
+        const store = tx.objectStore(storeName);
+        const req = store.delete(key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // ----- Utility
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(()=>t.classList.remove("show"), 2200);
+    }
+
+    // ----- Manifest handling (dynamic so you can choose icon before install)
+    async function buildManifest() {
+      const name = "Istituto di Istruzione superiore Cavalieri Marignoni";
+      const short_name = "IIS Cavalieri Marignoni";
+      const icon192 = await dbGet("icon-192");
+      const icon512 = await dbGet("icon-512");
+      const icons = [
+        { src: icon192 ? icon192 : "assets/placeholder-icon.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
+        { src: icon512 ? icon512 : "assets/placeholder-icon.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }
+      ];
+      const manifest = {
+        name, short_name,
+        start_url: ".",
+        scope: ".",
+        display: "standalone",
+        background_color: "#0b1220",
+        theme_color: "#0ea5e9",
+        icons
+      };
+      const blob = new Blob([JSON.stringify(manifest, null, 2)], {type:"application/manifest+json"});
+      const url = URL.createObjectURL(blob);
+      const link = document.getElementById("app-manifest");
+      link.href = url;
+    }
+
+    async function imageToPngURL(file, size) {
+      const bitmap = await createImageBitmap(file);
+      const canvas = document.createElement("canvas");
+      const scale = Math.min(bitmap.width, bitmap.height);
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#0b1220"; ctx.fillRect(0,0,size,size);
+      // center-crop
+      const sx = (bitmap.width - scale)/2;
+      const sy = (bitmap.height - scale)/2;
+      ctx.drawImage(bitmap, sx, sy, scale, scale, 0, 0, size, size);
+      const blob = await new Promise(res => canvas.toBlob(res, "image/png", 0.92));
+      return URL.createObjectURL(blob);
+    }
+
+    // ----- UI bootstrap
+    const sectionsGrid = document.getElementById("sections-grid");
+    const sectionsList = document.getElementById("sections-list");
+    const heroImage = document.getElementById("hero-image");
+
+    async function refreshUI() {
+      // hero image
+      const heroUrl = await dbGet("hero-image");
+      heroImage.src = heroUrl || "assets/placeholder-school.jpg";
+
+      // sections grid
+      const config = (await dbGet("sections")) || {};
+      sectionsGrid.innerHTML = "";
+      DEFAULT_SECTIONS.forEach(label => {
+        const hasAudio = !!config[label];
+        const el = document.createElement("div");
+        el.className = "tile";
+        el.innerHTML = `<div class="dot"></div><div>${label}<div class="muted">${hasAudio ? "Audio pronto" : "Tocca per impostare l'audio nelle Impostazioni"}</div></div>`;
+        el.addEventListener("click", () => openSection(label));
+        sectionsGrid.appendChild(el);
+      });
+
+      // settings list
+      sectionsList.innerHTML = "";
+      DEFAULT_SECTIONS.forEach(label => {
+        const row = document.createElement("div");
+        row.className = "row";
+        const fileInput = document.createElement("input");
+        fileInput.type = "file";
+        fileInput.accept = "audio/*";
+        fileInput.addEventListener("change", async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const url = URL.createObjectURL(file);
+          const conf = (await dbGet("sections")) || {};
+          conf[label] = { name: file.name, url };
+          await dbSet("sections", conf);
+          toast("Audio salvato per \"" + label + "\"");
+          refreshUI();
+        });
+        const info = document.createElement("div");
+        info.textContent = label;
+        info.style.fontWeight = "600";
+        const right = document.createElement("div");
+        right.style.display = "flex"; right.style.gap = "8px"; right.style.alignItems = "center";
+        const playBtn = document.createElement("button");
+        playBtn.className="btn"; playBtn.textContent="Prova";
+        playBtn.addEventListener("click", ()=> openSection(label));
+        right.appendChild(playBtn);
+        right.appendChild(fileInput);
+        const wrap = document.createElement("div");
+        wrap.className="row"; wrap.style.justifyContent="space-between"; wrap.style.width="100%";
+        wrap.appendChild(info); wrap.appendChild(right);
+        sectionsList.appendChild(wrap);
+      });
+    }
+
+    async function openSection(label) {
+      const conf = (await dbGet("sections")) || {};
+      const entry = conf[label];
+      if (!entry) { toast("Nessun audio impostato per \""+label+"\". Apri Impostazioni."); return; }
+      document.getElementById("player-title").textContent = label;
+      const audio = document.getElementById("audio");
+      audio.src = entry.url;
+      audio.play().catch(()=>{});
+      document.getElementById("modal-player").showModal();
+    }
+
+    // Settings events
+    document.getElementById("btn-settings").addEventListener("click", ()=> document.getElementById("modal-settings").showModal());
+    document.getElementById("settings-close").addEventListener("click", ()=> document.getElementById("modal-settings").close());
+    document.getElementById("player-close").addEventListener("click", ()=> document.getElementById("modal-player").close());
+    document.getElementById("btn-done").addEventListener("click", ()=> document.getElementById("modal-settings").close());
+
+    document.getElementById("input-hero").addEventListener("change", async (e)=>{
+      const file = e.target.files[0]; if (!file) return;
+      const url = URL.createObjectURL(file);
+      await dbSet("hero-image", url);
+      heroImage.src = url;
+      toast("Immagine della scuola aggiornata");
+    });
+
+    document.getElementById("input-icon").addEventListener("change", async (e)=>{
+      const file = e.target.files[0]; if (!file) return;
+      const u192 = await imageToPngURL(file, 192);
+      const u512 = await imageToPngURL(file, 512);
+      await dbSet("icon-192", u192);
+      await dbSet("icon-512", u512);
+      await buildManifest();
+      toast("Icona app impostata. Ora puoi installare l'app.");
+    });
+
+    document.getElementById("btn-clear").addEventListener("click", async ()=>{
+      await dbDel("hero-image");
+      await dbDel("icon-192");
+      await dbDel("icon-512");
+      await dbDel("sections");
+      await buildManifest();
+      await refreshUI();
+      toast("Impostazioni ripristinate.");
+    });
+
+    // Import/Export
+    document.getElementById("btn-export").addEventListener("click", async ()=>{
+      const payload = {
+        heroImage: await dbGet("hero-image"),
+        icon192: await dbGet("icon-192"),
+        icon512: await dbGet("icon-512"),
+        sections: await dbGet("sections") || {}
+      };
+      const blob = new Blob([JSON.stringify(payload)], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download="contenuti-iis-cavalieri-marignoni.json"; a.click();
+    });
+    document.getElementById("btn-import").addEventListener("click", ()=> document.getElementById("import-file").click());
+    document.getElementById("import-file").addEventListener("change", async (e)=>{
+      const file = e.target.files[0]; if (!file) return;
+      const text = await file.text();
+      try {
+        const data = JSON.parse(text);
+        if (data.heroImage) await dbSet("hero-image", data.heroImage);
+        if (data.icon192) await dbSet("icon-192", data.icon192);
+        if (data.icon512) await dbSet("icon-512", data.icon512);
+        if (data.sections) await dbSet("sections", data.sections);
+        await buildManifest(); await refreshUI();
+        toast("Contenuti importati.");
+      } catch(e) { toast("File non valido."); }
+    });
+
+    // ----- A2HS flow
+    let deferredPrompt = null;
+    function showInstallButtons(show) {
+      document.getElementById("btn-install").hidden = !show;
+      document.getElementById("a2hs-banner").hidden = !show;
+    }
+    window.addEventListener("beforeinstallprompt", (e)=>{
+      e.preventDefault();
+      deferredPrompt = e;
+      showInstallButtons(true);
+    });
+    async function doInstall() {
+      if (!deferredPrompt) return;
+      showInstallButtons(false);
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+    }
+    document.getElementById("btn-install").addEventListener("click", doInstall);
+    document.getElementById("btn-install-footer").addEventListener("click", doInstall);
+
+    // ----- SW
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", async ()=>{
+        try {
+          await navigator.serviceWorker.register("service-worker.js");
+        } catch(err) {
+          console.warn("SW reg failed", err);
+        }
+      });
+    }
+
+    // Boot
+    (async ()=>{
+      await buildManifest();
+      await refreshUI();
+    })();
+  </script>
+</body>
+</html>
